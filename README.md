@@ -1,7 +1,5 @@
 # Запуск приложения
 
-Команды выполняются из папки `scooter-parking`.
-
 ## Docker Compose
 
 ```bash
