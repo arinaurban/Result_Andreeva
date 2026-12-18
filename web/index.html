@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Парковки самокатов в Головинском районе</title>
+<link rel="stylesheet" href="/styles.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="page"><p class="kicker">Москва · Головинский район</p><h1>Где добавить парковки для самокатов</h1><p class="intro">Сценарии поездок от жилых домов к метро «Водный стадион» и другим точкам притяжения, а также между метро и двумя учебными корпусами. Сравнение существующей сети, пилота и расширения.</p><nav aria-label="Разделы"><a href="#map">Карта</a><a href="#sites">Площадки</a><a href="#scenarios">Сценарии</a><a href="#method">Методика</a></nav></div></header>
+<main class="page">
+<div class="topline" aria-label="Исходные данные"><div class="metric"><b id="homeCount"></b><span>жилых контуров</span></div><div class="metric"><b id="population"></b><span>жителей в модели</span></div><div class="metric"><b>50 000 / 30 000</b><span>входов в метро в сутки по допущению</span></div><div class="metric"><b>5 + 5</b><span>площадок в двух очередях</span></div></div>
+<section id="map"><h2>Парковки, жилые дома и связи</h2><p class="summary" id="mainFinding"></p>
+<div class="dash"><div class="mapbox" id="mapbox"><canvas id="canvas" role="img" aria-describedby="mapHelp" aria-label="Интерактивная схема района, парковок, мест притяжения и модельных поездок"></canvas><div class="extent-tools"><button type="button" id="zoomIn" aria-label="Увеличить карту">+</button><button type="button" id="zoomOut" aria-label="Уменьшить карту">−</button><button type="button" id="resetMap">Весь район</button></div><div id="tip" class="tip" hidden></div>
+<section id="siteCard" class="site-card" aria-label="Выбранная площадка" aria-live="polite" tabindex="-1" hidden>
+  <button id="closeSite" type="button" class="close-site" aria-label="Закрыть карточку">×</button>
+  <h3 id="siteTitle"></h3>
+  <p id="sitePhase"></p>
+  <p id="siteGain"></p>
+  <p id="siteDistance"></p>
+</section><span class="map-note">© OpenStreetMap, ODbL. Геозоны — Яндекс Go.</span></div>
+<aside class="side card" aria-label="Настройки карты">
+<form id="coverageForm" class="controls">
+  <fieldset id="coverageControls" disabled>
+    <legend>Оценка покрытия</legend>
+    <label class="control" for="scenario">Спрос<select id="scenario" name="scenario"></select></label>
+    <label class="control" for="phase">Парковки
+      <select id="phase" name="phase">
+        <option value="0">Существующие</option>
+        <option value="1">Пилот · 5 новых</option>
+        <option value="2" selected>План · 10 новых</option>
+      </select>
+    </label>
+    <label class="control" for="radius">Пешком до парковки
+      <select id="radius" name="radius">
+        <option value="100">До 100 м</option>
+        <option value="150" selected>До 150 м</option>
+        <option value="200">До 200 м</option>
+      </select>
+    </label>
+    <button class="primary" type="submit">Сравнить покрытие</button>
+  </fieldset>
+</form>
+<div id="requestStatus" class="request-status" role="status">Загружаем данные карты…</div>
+<button id="reloadData" type="button" class="secondary" hidden>Повторить загрузку</button>
+<div class="callout" id="coverageResult" aria-live="polite" hidden>
+  <span id="appliedLabel" class="applied-label"></span>
+  <b id="mapRate"></b>
+  <p id="mapText"></p>
+</div>
+
+<div class="layers" aria-label="Видимость слоёв"><label class="toggle"><input type="checkbox" id="showHomes" checked> Жилые дома</label><label class="toggle"><input type="checkbox" id="showPark" checked> Существующие парковки</label><label class="toggle"><input type="checkbox" id="showFlows" checked> Главные связи</label><label class="toggle"><input type="checkbox" id="showZones" checked> Геозоны Яндекс Go</label></div>
+<div class="legend" aria-label="Условные обозначения"><span><i class="symbol demand"></i>Дома, насыщенность по числу жителей</span><span><i class="symbol teal"></i>Пилот</span><span><i class="symbol other"></i>Расширение</span><span><i class="symbol dot"></i>Имеющиеся парковки</span><span><i class="symbol red"></i>Запрет движения</span><span><i class="symbol orange"></i>Запрет парковки</span><span><i class="symbol gray"></i>Снижение скорости</span></div></aside></div>
+<p class="small" id="mapHelp">Наведите указатель на площадку для подсказки, нажмите, чтобы открыть карточку. Площадки также можно выбрать в таблице. На карте показаны наиболее интенсивные связи. Старты от домов агрегированы в ячейки 300 м, линии соединяют начала и концы поездок. Коричневые связи показывают поездки между метро и учебными корпусами. Длины поездок и пеших подходов рассчитаны по графу.</p></section>
+
+<section id="sites"><h2>Места для проверки</h2><p class="summary">Адрес показывает ближайший ориентир. Координаты обозначают узел расчётной сети рядом с ним.</p><div class="tablebox"><table><thead><tr><th>№</th><th>Ориентир</th><th>Очередь</th><th>Координаты, широта и долгота</th><th class="n">До действующей парковки, м</th><th class="n">Жителей дополнительно</th><th class="n">Доп. поездок в сутки</th></tr></thead><tbody id="siteRows"></tbody></table></div>
+<p class="small">Прирост указан для выбранного сценария при последовательном добавлении площадок и пешем подходе до 150 м. При обследовании точки проверьте место на тротуаре и действующие условия завершения аренды.</p></section>
+
+<section id="scenarios"><h2>Какие поездки покрывает сеть</h2><p class="summary">Поездка покрыта, если на обоих концах есть доступ к парковке в пределах заданного пешего расстояния. В таблицах показаны расчётные среднесуточные поездки.</p>
+<div class="tablebox"><table><thead><tr><th>Сценарий</th><th class="n">Из дома к входу №1</th><th class="n">Из дома к входу №2</th><th class="n">От дома к другим объектам</th><th class="n">Между объектами</th><th class="n">Метро ↔ учебные корпуса</th><th class="n">Всего в сутки</th><th class="n">Средняя длина, км</th></tr></thead><tbody id="scenarioRows"></tbody></table></div>
+<div class="split charts"><div class="card"><h3 id="coverageTitle"></h3><div id="coverageBars"></div></div><div class="card"><h3>Основные финиши выбранного сценария</h3><div id="poiBars"></div></div></div>
+<div class="tablebox"><table><thead><tr><th>Пеший подход</th><th class="n">Жителей · сейчас</th><th class="n">Жителей · пилот</th><th class="n">Жителей · весь план</th><th class="n">Поездок · сейчас</th><th class="n">Поездок · пилот</th><th class="n">Поездок · весь план</th></tr></thead><tbody id="sensitivity"></tbody></table></div></section>
+
+<section id="method"><h2>Методика</h2><div class="card method">
+<p><b>Дома и жители.</b> <span id="housingMethod"></span> По пяти адресам в исходном проекте QGIS оставлены примечания.</p>
+<p><b>Спрос.</b> Каждый вход метро получает долю от 50 000 и 30 000 входов в сутки. В трёх сценариях эта доля равна 2%, 1,5% и 0,8%. Она одновременно задаёт предположение о доле поездок из рассматриваемого района и об использовании самоката. Из домов к другим объектам объём задан как 0,35%, 0,60% и 0,90% от числа жителей в сутки. Между объектами задано 120, 240 и 420 поездок. Объёмы распределены по численности домов, весам направлений и близости длины поездки к 2,0, 1,8 и 2,7 км соответственно. В модели остались пары длиной от 0,45 до 3,9 км по графу. Для МГУСиТ и колледжа Финуниверситета к каждому входу метро отнесено 10% входящих поездок в будни и 2,5% в выходной с симметричным объёмом в обратном направлении. Эти доли заданы для сценария. Длины четырёх связей по графу составили 1,70–2,14 км. MetroStat показывает суммарный поток входов и выходов по станции. Поток по каждому входу задан в сценариях.</p>
+<p><b>Сезон проката.</b> Для сценариев принят период с 1 апреля по ноябрь. В Москве в 2026 году прокат самокатов завершился 18 ноября. Объёмы поездок приведены за расчётные сутки сезона.</p>
+<p><b>Дорожная сеть.</b> Использованы улицы, дорожки и переходы OSM от 18.12.2026. К графу привязаны дома, существующие парковки и точки притяжения. Для расчётного движения исключены рёбра, попавшие в видимую зону запрета проезда. Пеший подход допускается по пешеходному графу. Основной массив длин округлён с шагом 20 м, подходы с шагом 2 м. Для учебных корпусов использован дополнительный расчёт по тому же источнику OSM. В модель вошли 218 из 221 исходной отметки после проверки геозон и привязки к сети.</p>
+<p><b>Выбор площадок.</b> Целочисленная модель выбирает узлы с максимальным средним приростом доли покрытых поездок в трёх сценариях. Из 143 кандидатных узлов выбрано пять для пилота и ещё пять при условии сохранения пилота. Между новыми площадками оставлено не менее 65 м. Для выбора использован предел 150 м, пороги 100 и 200 м служат для проверки чувствительности готового плана.</p>
+<p><b>Интерпретация.</b> Подомовое население и поездки рассчитаны по допущениям. Из анализа видно, где появится доступ к парковкам, если реализовать предложения. Вместимость парковок, доступность самокатов в течение суток, правила проезда вне видимых геозон и подтверждённый спрос операторов требуют отдельных данных.</p>
+<div class="source-links" aria-label="Источники"><a href="https://77.rosstat.gov.ru/folder/71513">Мосстат</a><a href="https://atd.openstreetmap.ru/r162903.html">Контрольное значение по району</a><a href="https://dompassport.ru/rayon/moskva/golovinskiy/">Адресный справочник</a><a href="https://www.openstreetmap.org/copyright">OpenStreetMap, ODbL</a><a href="https://yandex.ru/maps/org/mgusit_severny_kampus/1063939085/">МГУСиТ</a><a href="https://yandex.ru/maps/org/finansovy_universitet_pri_pravitelstve_rossiyskoy_federatsii_kolledzh_informatiki_i_programmirovaniya/1328701840/">Колледж Финуниверситета</a><a href="https://metrostat.ru/ru/moscow">Статистика пассажиропотока метро</a><a href="https://www.interfax-russia.ru/index.php/moscow/news/moskva-zhdet-rosta-ispolzovaniya-kiksheringovyh-samokatov-v-sezone-2027-g-na-4-do-80-mln-poezdok">Сроки сезона проката в 2026 году</a></div>
+<p class="small">Парковки и зоны в исходном анализе взяты из GeoPackage. Для представления результатов использован подход из отчёта по Екатеринбургу с оценкой доступности на обоих концах поездки.</p></div></section>
+</main>
+</body>
+</html>
