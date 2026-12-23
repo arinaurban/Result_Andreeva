@@ -45,6 +45,7 @@ function mapBounds(points) {
 
 const basemapLabelStyles = {
   place: ["600 13px system-ui", "#43535c", .064],
+  station: ["650 12px system-ui", "#793d56", .077],
   water: ["italic 600 12px system-ui", "#3c6a81", .075],
   park: ["600 12px system-ui", "#416348", .11],
   street: ["500 11px system-ui", "#59564b", .13],
@@ -93,7 +94,7 @@ function createBasemap(ctx, { bounds, layers, labels }) {
     ctx.lineCap = "round";
     fill("green", "#d8e5cd");
     stroke("river", "#bad3e3", 1.7);
-    fill("water", "#c3dce9");
+    fill("water", "#b9d8e8");
     stroke("minor", "#fffdfa", 1.8);
     ctx.setLineDash([4 / scale, 3 / scale]);
     stroke("rail", "#a2a6a0", 1.25);
