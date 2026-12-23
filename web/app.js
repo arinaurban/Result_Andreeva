@@ -371,7 +371,7 @@ function draw() {
     canvas.height = pixelsHigh;
   }
 
-  const padding = Math.min(72, width * .14, height * .17);
+  const padding = Math.min(130, width * .18, height * .19);
   const fit = Math.min(
     (width - padding) / (districtBounds.right - districtBounds.left),
     (height - padding) / (districtBounds.bottom - districtBounds.top),
@@ -746,4 +746,3 @@ for (const id of ["showHomes", "showPark", "showFlows", "showZones"]) {
 reload.addEventListener("click", load);
 new ResizeObserver(draw).observe(mapBox);
 load();
-
